@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Generator Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .btn {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        #result {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-top: 20px;
+            white-space: pre-line;
+        }
+        .loading {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Recipe Generator Test</h1>
+    
+    <div class="input-group">
+        <label for="ingredients">Enter ingredients (comma separated):</label><br>
+        <input type="text" id="ingredients" style="width: 80%; padding: 5px;" value="chicken, tomatoes, onions, spices">
+        <select id="cuisineType" style="padding: 5px; margin-right: 10px;">
+            <option value="Indian">Indian</option>
+            <option value="South Indian">South Indian</option>
+            <option value="North Indian">North Indian</option>
+            <option value="Bengali">Bengali</option>
+            <option value="Punjabi">Punjabi</option>
+            <option value="Italian">Italian</option>
+            <option value="Mexican">Mexican</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Thai">Thai</option>
+        </select>
+        <button id="generateBtn" class="btn">Generate Recipe</button>
+    </div>
+    
+    <div id="result">Results will appear here...</div>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const ingredients = document.getElementById('ingredients').value.split(',').map(i => i.trim());
+            const resultDiv = document.getElementById('result');
+            
+            if (ingredients.length === 0 || (ingredients.length === 1 && ingredients[0] === '')) {
+                resultDiv.innerHTML = 'Please enter at least one ingredient';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">Generating recipe... please wait</div>';
+            
+            try {
+                const cuisineType = document.getElementById('cuisineType').value;
+                console.log('Sending ingredients:', ingredients, 'Cuisine:', cuisineType);
+                const response = await fetch('http://localhost:5000/get-recipe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        ingredients,
+                        cuisineType
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.recipe) {
+                    // Format the recipe with markdown-like syntax
+                    const formattedRecipe = data.recipe
+                        .replace(/\n/g, '<br>')
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    
+                    resultDiv.innerHTML = formattedRecipe;
+                } else if (data.error) {
+                    resultDiv.innerHTML = `<div style="color: red;">Error: ${data.error}</div>`;
+                } else {
+                    resultDiv.innerHTML = 'No recipe found. Try different ingredients.';
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `<div style="color: red;">Error: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

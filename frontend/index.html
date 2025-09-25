@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceCraft - Indian Recipe Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e67e22;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --text: #333;
+            --bg-light: #fff;
+            --bg-dark: #1a1a1a;
+            --card-light: #fff;
+            --card-dark: #2d2d2d;
+        }
+
+        .dark-mode {
+            --text: #f0f0f0;
+            --bg-light: var(--bg-dark);
+            --card-light: var(--card-dark);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            color: #ffd700;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1671&q=80') center/cover no-repeat;
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background-color: var(--card-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .section-title {
+            text-align: center;
+            margin: 2rem 0;
+            color: var(--secondary);
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: var(--primary);
+        }
+
+        .input-section {
+            background-color: var(--card-light);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .ingredients-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .ingredient-tag {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ingredient-tag i {
+            cursor: pointer;
+        }
+
+        .recipes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .recipe-card {
+            background-color: var(--card-light);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recipe-img {
+            height: 200px;
+            background-color: #ddd;
+            background-position: center;
+            background-size: cover;
+        }
+
+        .recipe-content {
+            padding: 1.5rem;
+        }
+
+        .recipe-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .recipe-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .action-btn:hover {
+            color: var(--accent);
+        }
+
+        .grocery-section {
+            background-color: var(--card-light);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+        }
+
+        .grocery-list {
+            margin-top: 1.5rem;
+        }
+
+        .grocery-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            input,
+            select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-utensils"></i>
+            <span>SpiceCraft</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link" data-section="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-section="recipes">Recipes</a></li>
+                <li><a href="#" class="nav-link" data-section="grocery">Grocery List</a></li>
+                <li><a href="#" class="nav-link" data-section="about">About</a></li>
+            </ul>
+        </nav>
+        <button class="dark-mode-toggle" id="darkModeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Discover Authentic Indian Recipes</h1>
+            <p>Generate delicious recipes from ingredients you have and create customized grocery lists for your meals
+            </p>
+            <a href="#generate" class="btn">Get Started</a>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <i class="fas fa-search"></i>
+                <h3>Find Recipes</h3>
+                <p>Enter the ingredients you have and discover delicious Indian recipes you can make right now.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-list-alt"></i>
+                <h3>Grocery Lists</h3>
+                <p>Generate customized grocery lists for the recipes you want to try, so you never forget an ingredient.
+                </p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-heart"></i>
+                <h3>Save Favorites</h3>
+                <p>Save your favorite recipes and access them anytime, even when you're offline.</p>
+            </div>
+        </section>
+
+        <h2 class="section-title" id="generate">Generate Recipes</h2>
+        <section class="input-section">
+            <div class="input-group">
+                <input type="text" id="ingredientInput" placeholder="Enter an ingredient (e.g., chicken, rice, spices)">
+                <button class="btn" id="addIngredient">Add Ingredient</button>
+            </div>
+            <div class="ingredients-list" id="ingredientsList">
+                <!-- Ingredients will be added here -->
+            </div>
+            <div class="input-group">
+                <select id="cuisineType">
+                    <option value="indian">Indian</option>
+                    <option value="south-indian">South Indian</option>
+                    <option value="north-indian">North Indian</option>
+                    <option value="bengali">Bengali</option>
+                    <option value="punjabi">Punjabi</option>
+                </select>
+                <button class="btn" id="generateRecipes">Generate Recipes</button>
+                <button class="btn" id="getRecipeBtn">Get Recipe from Gemini AI</button>
+
+            </div>
+        </section>
+
+        <h2 class="section-title">Suggested Recipes</h2>
+
+        <section class="recipes-container" id="recipesContainer">
+            <!-- Recipe cards will be generated here -->
+        </section>
+
+        <h2 class="section-title">Grocery List</h2>
+        <section class="grocery-section">
+            <p>Select recipes to generate your customized grocery list</p>
+            <button class="btn" id="generateGroceryList">Generate Grocery List</button>
+
+            <div class="grocery-list" id="groceryList">
+                <!-- Grocery items will be added here -->
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2023 SpiceCraft - Indian Recipe Generator. All rights reserved.</p>
+    </footer>
+
+    <div class="notification" id="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <script>
+        // Data storage
+        let ingredients = [];
+        let savedRecipes = JSON.parse(localStorage.getItem('savedRecipes')) || [];
+        let groceryList = JSON.parse(localStorage.getItem('groceryList')) || [];
+        let currentDisplayedRecipes = []; // holds last displayed recipes
+
+        // DOM Elements
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+        const ingredientInput = document.getElementById('ingredientInput');
+        const addIngredientBtn = document.getElementById('addIngredient');
+        const ingredientsList = document.getElementById('ingredientsList');
+        const generateRecipesBtn = document.getElementById('generateRecipes');
+        const recipesContainer = document.getElementById('recipesContainer');
+        const generateGroceryListBtn = document.getElementById('generateGroceryList');
+        const groceryListContainer = document.getElementById('groceryList');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        // --------------------
+        // Helper functions
+        // --------------------
+        function showNotification(message) {
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+
+        function updateIngredientsList() {
+            ingredientsList.innerHTML = '';
+            ingredients.forEach((ing, idx) => {
+                const tag = document.createElement('div');
+                tag.className = 'ingredient-tag';
+                tag.innerHTML = `
+                <span style="text-transform:capitalize">${ing}</span>
+                <i class="fas fa-times" title="Remove"></i>
+            `;
+                tag.querySelector('i').addEventListener('click', () => {
+                    ingredients.splice(idx, 1);
+                    localStorage.setItem('ingredients', JSON.stringify(ingredients));
+                    updateIngredientsList();
+                });
+                ingredientsList.appendChild(tag);
+            });
+        }
+
+        function displayRecipes(recipes) {
+            currentDisplayedRecipes = Array.isArray(recipes) ? recipes : [];
+            recipesContainer.innerHTML = '';
+
+            if (!currentDisplayedRecipes.length) {
+                recipesContainer.innerHTML = `
+                <div class="feature-card">
+                    <i class="fas fa-search"></i>
+                    <h3>No Recipes Found</h3>
+                    <p>No recipes found for your ingredients and cuisine.</p>
+                </div>
+            `;
+                return;
+            }
+
+            currentDisplayedRecipes.forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+
+                const isSaved = savedRecipes.some(r => r.id == recipe.id);
+
+                card.innerHTML = `
+                <div class="recipe-img" style="background-image: url('${recipe.image || 'https://via.placeholder.com/600x400'}')"></div>
+                <div class="recipe-content">
+                    <h3 class="recipe-title">${recipe.title || 'Untitled Recipe'}</h3>
+                    <div class="recipe-meta">
+                        <span><i class="fas fa-clock"></i> ${recipe.time || '-'}</span>
+                        <span><i class="fas fa-signal"></i> ${recipe.difficulty || '-'}</span>
+                        <span><i class="fas fa-star"></i> ${recipe.rating || '-'}</span>
+                    </div>
+                    <p>Ingredients: ${Array.isArray(recipe.ingredients) ? recipe.ingredients.join(', ') : (recipe.ingredients || '-')}</p>
+                    <div class="recipe-actions">
+                        <button class="action-btn save-recipe" data-recipe-id="${recipe.id}">
+                            <i class="${isSaved ? 'fas' : 'far'} fa-heart"></i> <span>${isSaved ? 'Saved' : 'Save'}</span>
+                        </button>
+                        <button class="action-btn add-to-grocery" data-recipe-id="${recipe.id}">
+                            <i class="fas fa-cart-plus"></i> Add to List
+                        </button>
+                    </div>
+                </div>
+            `;
+                recipesContainer.appendChild(card);
+            });
+
+            
+
+
+            // Save recipe buttons
+            recipesContainer.querySelectorAll('.save-recipe').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const recipeId = btn.getAttribute('data-recipe-id');
+                    const recipe = currentDisplayedRecipes.find(r => String(r.id) === String(recipeId));
+                    if (!recipe) return;
+
+                    const alreadySaved = savedRecipes.some(r => String(r.id) === String(recipeId));
+                    if (alreadySaved) {
+                        savedRecipes = savedRecipes.filter(r => String(r.id) !== String(recipeId));
+                        showNotification(`Removed "${recipe.title}" from saved recipes`);
+                    } else {
+                        savedRecipes.push(recipe);
+                        showNotification(`Saved "${recipe.title}" to your recipes`);
+                    }
+                    localStorage.setItem('savedRecipes', JSON.stringify(savedRecipes));
+                    // re-render to update button UI
+                    displayRecipes(currentDisplayedRecipes);
+                });
+            });
+
+            // Add to grocery buttons
+            recipesContainer.querySelectorAll('.add-to-grocery').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const recipeId = btn.getAttribute('data-recipe-id');
+                    const recipe = currentDisplayedRecipes.find(r => String(r.id) === String(recipeId));
+                    if (!recipe) return;
+
+                    if (Array.isArray(recipe.ingredients)) {
+                        recipe.ingredients.forEach(ing => {
+                            if (!groceryList.includes(ing)) groceryList.push(ing);
+                        });
+                        localStorage.setItem('groceryList', JSON.stringify(groceryList));
+                        showNotification(`Added ingredients from "${recipe.title}" to your grocery list`);
+                    } else {
+                        showNotification('No ingredients found for this recipe');
+                    }
+                });
+            });
+        }
+
+        function displayGroceryList() {
+            groceryListContainer.innerHTML = '';
+
+            const categories = {
+                'Vegetables': groceryList.filter(item => ['spinach', 'tomatoes', 'onions', 'potatoes', 'vegetables'].includes(item)),
+                'Protein': groceryList.filter(item => ['chicken', 'paneer', 'lamb', 'chickpeas', 'lentils'].includes(item)),
+                'Dairy': groceryList.filter(item => ['yogurt', 'cream'].includes(item)),
+                'Grains': groceryList.filter(item => ['rice'].includes(item)),
+                'Spices': groceryList.filter(item => ['spices'].includes(item))
+            };
+
+            for (const category in categories) {
+                if (categories[category].length > 0) {
+                    const categoryHeader = document.createElement('h3');
+                    categoryHeader.textContent = category;
+                    categoryHeader.style.marginTop = '1rem';
+                    categoryHeader.style.color = 'var(--primary)';
+                    groceryListContainer.appendChild(categoryHeader);
+
+                    categories[category].forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'grocery-item';
+                        itemElement.innerHTML = `
+                        <span>${item.charAt(0).toUpperCase() + item.slice(1)}</span>
+                        <span>
+                            <input type="checkbox" class="grocery-checkbox" data-item="${item}">
+                            <button class="action-btn remove-grocery-item" data-item="${item}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </span>
+                    `;
+                        groceryListContainer.appendChild(itemElement);
+                    });
+                }
+            }
+
+            document.querySelectorAll('.remove-grocery-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const itemToRemove = btn.getAttribute('data-item');
+                    const index = groceryList.indexOf(itemToRemove);
+                    if (index !== -1) {
+                        groceryList.splice(index, 1);
+                        localStorage.setItem('groceryList', JSON.stringify(groceryList));
+                        displayGroceryList();
+                        showNotification(`Removed ${itemToRemove} from grocery list`);
+                    }
+                });
+            });
+
+            document.querySelectorAll('.grocery-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const label = e.target.parentElement.querySelector('span');
+                    // parent span has the buttons, but this keeps behavior similar to your original code
+                    if (e.target.checked) {
+                        // cross out first span inside grocery-item (item name)
+                        e.target.closest('.grocery-item').querySelector('span').style.textDecoration = 'line-through';
+                    } else {
+                        e.target.closest('.grocery-item').querySelector('span').style.textDecoration = 'none';
+                    }
+                });
+            });
+        }
+
+        async function getRecipeFromAI() {
+    if (ingredients.length === 0) {
+        showNotification('Please add at least one ingredient before generating a recipe!');
+        return;
+    }
+
+    recipesContainer.innerHTML = '<div class="feature-card"><i class="fas fa-spinner fa-spin"></i><h3>Fetching Recipe from Gemini AI...</h3></div>';
+
+    try {
+        const cuisineType = document.getElementById('cuisineType').value;
+        const response = await fetch('/api/get-recipe', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                ingredients,
+                cuisineType
+            })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Server response error:', response.status, errorText);
+            throw new Error(`Failed to fetch recipe: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log('Server response data:', data);
+
+        // Clear old recipes
+        recipesContainer.innerHTML = '';
+
+        // Handle Groq's response format
+        if (data.recipe) {
+            const recipeCard = document.createElement('div');
+            recipeCard.className = 'recipe-card';
+            
+            // Format the recipe content nicely
+            const formattedRecipe = data.recipe
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            recipeCard.innerHTML = `
+                <div class="recipe-img" style="background-image: url('https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80')"></div>
+                <div class="recipe-content">
+                    <h3 class="recipe-title">Recipe for: ${ingredients.join(', ')}</h3>
+                    <div class="recipe-details">
+                        ${formattedRecipe}
+                    </div>
+                </div>
+            `;
+            recipesContainer.appendChild(recipeCard);
+        } else {
+            recipesContainer.innerHTML = '<div class="feature-card"><i class="fas fa-search"></i><h3>No Recipe Found</h3><p>Try with different ingredients</p></div>';
+        }
+
+    } catch (error) {
+        recipesContainer.innerHTML = `<div class="feature-card"><i class="fas fa-exclamation-triangle"></i><h3>Error</h3><p>${error.message}</p></div>`;
+        console.error('Recipe generation error:', error);
+    }
+}
+
+
+        // --------------------
+        // Event listeners & init
+        // --------------------
+
+        // Add ingredient
+        addIngredientBtn.addEventListener('click', () => {
+            const val = ingredientInput.value.trim().toLowerCase();
+            if (!val) {
+                showNotification('Please enter an ingredient');
+                return;
+            }
+            if (!ingredients.includes(val)) {
+                ingredients.push(val);
+                localStorage.setItem('ingredients', JSON.stringify(ingredients));
+                updateIngredientsList();
+                ingredientInput.value = '';
+            } else {
+                showNotification('Ingredient already added');
+            }
+        });
+
+        ingredientInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addIngredientBtn.click();
+        });
+
+        // Generate recipes (calls backend if available; fallback sample if not)
+        // Use Gemini AI for recipe generation
+        generateRecipesBtn.addEventListener('click', () => {
+            getRecipeFromAI();
+        });
+
+        // Nav links scrolling
+        navLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const section = this.getAttribute('data-section');
+                if (section === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+                else if (section === 'recipes') document.getElementById('generate').scrollIntoView({ behavior: 'smooth' });
+                else if (section === 'grocery') document.querySelector('.grocery-section').scrollIntoView({ behavior: 'smooth' });
+                else if (section === 'about') showNotification('About section would appear here');
+            });
+        });
+
+        // Grocery list generation button
+        generateGroceryListBtn.addEventListener('click', () => {
+            if (groceryList.length === 0) {
+                showNotification('Your grocery list is empty. Add some recipes first!');
+                return;
+            }
+            displayGroceryList();
+            showNotification('Grocery list generated!');
+        });
+
+        // Dark mode toggle
+        darkModeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const icon = darkModeToggle.querySelector('i');
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('darkMode', null);
+            }
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Restore dark mode
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                body.classList.add('dark-mode');
+                const icon = darkModeToggle.querySelector('i');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+
+            // Load saved ingredients
+            const savedIngredients = JSON.parse(localStorage.getItem('ingredients')) || [];
+            if (savedIngredients.length > 0) {
+                ingredients = savedIngredients;
+            }
+
+            // Show current ingredients/grocery/recipes
+            updateIngredientsList();
+            if (savedRecipes.length > 0) displayRecipes(savedRecipes);
+            if (groceryList.length > 0) displayGroceryList();
+
+            // If no ingredients exist, seed a tiny sample
+            if (ingredients.length === 0) {
+                ingredients = ['chicken', 'rice', 'spices'];
+                localStorage.setItem('ingredients', JSON.stringify(ingredients));
+                updateIngredientsList();
+            }
+
+            // Add GroqCloud button listener
+            document.getElementById('getRecipeBtn').addEventListener('click', getRecipeFromAI);
+        });
+    </script>
+
+</body>
+
+</html>
